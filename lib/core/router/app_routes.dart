@@ -15,4 +15,9 @@ class AppRoutes {
   static const String aiChat = '/ai-chat';
   static const String planner = '/planner';
   static const String statistics = '/statistics';
+
+    // Predmeti (podekrani)
+  static const String subjectNew = '/subjects/new';
+  static String subjectDetail(String id) => '/subjects/$id';
+  static String subjectEdit(String id) => '/subjects/$id/edit';
 }

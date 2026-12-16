@@ -27,7 +27,9 @@ class HomeScreen extends ConsumerWidget {
       body: Center(
         child: profile.when(
           loading: () => const CircularProgressIndicator(),
-          error: (e, _) => Text('Profil nije učitan', style: textTheme.bodyMedium),
+          error: (e, _) => Padding(
+  padding: const EdgeInsets.all(24),
+  child: Text('Profil nije učitan:\n$e', style: textTheme.bodyMedium),),
           data: (p) => Column(
             mainAxisSize: MainAxisSize.min,
             children: [

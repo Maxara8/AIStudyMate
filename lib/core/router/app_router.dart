@@ -11,6 +11,8 @@ import '../../features/authentication/presentation/register_screen.dart';
 import '../../features/chatbot/presentation/ai_chat_screen.dart';
 import '../../features/dashboard/presentation/home_screen.dart';
 import '../../features/statistics/presentation/statistics_screen.dart';
+import '../../features/subjects/presentation/subject_detail_screen.dart';
+import '../../features/subjects/presentation/subject_form_screen.dart';
 import '../../features/subjects/presentation/subjects_screen.dart';
 import '../../features/tasks/presentation/planner_screen.dart';
 import '../../services/auth_service.dart';
@@ -67,30 +69,56 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state, navigationShell) =>
             MainShell(navigationShell: navigationShell),
         branches: [
+          // 0: Home
           StatefulShellBranch(routes: [
             GoRoute(
               path: AppRoutes.home,
               builder: (context, state) => const HomeScreen(),
             ),
           ]),
+          // 1: Subjects (sa podekranima)
           StatefulShellBranch(routes: [
             GoRoute(
               path: AppRoutes.subjects,
               builder: (context, state) => const SubjectsScreen(),
+              routes: [
+                // "new" mora biti pre ":id", da se ne bi shvatilo kao ID.
+                GoRoute(
+                  path: 'new',
+                  builder: (context, state) => const SubjectFormScreen(),
+                ),
+                GoRoute(
+                  path: ':id',
+                  builder: (context, state) => SubjectDetailScreen(
+                    subjectId: state.pathParameters['id']!,
+                  ),
+                  routes: [
+                    GoRoute(
+                      path: 'edit',
+                      builder: (context, state) => SubjectFormScreen(
+                        subjectId: state.pathParameters['id'],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ]),
+          // 2: AI Chat
           StatefulShellBranch(routes: [
             GoRoute(
               path: AppRoutes.aiChat,
               builder: (context, state) => const AiChatScreen(),
             ),
           ]),
+          // 3: Planner
           StatefulShellBranch(routes: [
             GoRoute(
               path: AppRoutes.planner,
               builder: (context, state) => const PlannerScreen(),
             ),
           ]),
+          // 4: Statistics
           StatefulShellBranch(routes: [
             GoRoute(
               path: AppRoutes.statistics,

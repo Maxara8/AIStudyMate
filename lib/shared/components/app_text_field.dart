@@ -13,6 +13,7 @@ class AppTextField extends StatefulWidget {
     this.prefixIcon,
     this.autofillHints,
     this.onFieldSubmitted,
+    this.maxLines = 1,
   });
 
   final TextEditingController controller;
@@ -24,6 +25,7 @@ class AppTextField extends StatefulWidget {
   final IconData? prefixIcon;
   final Iterable<String>? autofillHints;
   final ValueChanged<String>? onFieldSubmitted;
+  final int maxLines;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -37,13 +39,16 @@ class _AppTextFieldState extends State<AppTextField> {
     return TextFormField(
       controller: widget.controller,
       validator: widget.validator,
-      keyboardType: widget.keyboardType,
+      keyboardType:
+          widget.maxLines > 1 ? TextInputType.multiline : widget.keyboardType,
       textInputAction: widget.textInputAction,
       autofillHints: widget.autofillHints,
       onFieldSubmitted: widget.onFieldSubmitted,
       obscureText: widget.isPassword && _obscure,
+      maxLines: widget.isPassword ? 1 : widget.maxLines,
       decoration: InputDecoration(
         labelText: widget.label,
+        alignLabelWithHint: widget.maxLines > 1,
         prefixIcon:
             widget.prefixIcon == null ? null : Icon(widget.prefixIcon),
         suffixIcon: widget.isPassword
