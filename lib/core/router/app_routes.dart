@@ -2,6 +2,14 @@
 class AppRoutes {
   AppRoutes._();
 
+  // Autentifikacija (van glavne navigacije)
+  static const String login = '/login';
+  static const String register = '/register';
+  static const String forgotPassword = '/forgot-password';
+
+  static const Set<String> authRoutes = {login, register, forgotPassword};
+
+  // Glavna navigacija
   static const String home = '/home';
   static const String subjects = '/subjects';
   static const String aiChat = '/ai-chat';
