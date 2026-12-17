@@ -14,6 +14,9 @@ import '../../../shared/components/error_view.dart';
 import '../../tasks/data/tasks_providers.dart';
 import '../../tasks/presentation/widgets/task_tile.dart';
 import '../data/subjects_providers.dart';
+import '../../../models/study_note.dart';
+import '../../notes/data/notes_providers.dart';
+import '../../notes/presentation/widgets/note_tile.dart';
 
 class SubjectDetailScreen extends ConsumerWidget {
   const SubjectDetailScreen({super.key, required this.subjectId});
@@ -39,6 +42,7 @@ class SubjectDetailScreen extends ConsumerWidget {
       await ref.read(subjectsRepositoryProvider).delete(subject.id);
       ref.invalidate(subjectsProvider);
       ref.invalidate(tasksProvider);
+      ref.invalidate(notesProvider);
       if (context.mounted) context.pop();
     } catch (e) {
       if (context.mounted) {
@@ -167,7 +171,7 @@ class _SubjectDetailBody extends StatelessWidget {
         const SizedBox(height: 12),
         _SubjectTasksSection(subjectId: subject.id),
         const SizedBox(height: 12),
-        const _SectionTile(icon: Icons.sticky_note_2_outlined, title: 'Beleške'),
+        _SubjectNotesSection(subjectId: subject.id),
         const SizedBox(height: 12),
         const _SectionTile(icon: Icons.quiz_outlined, title: 'Kvizovi'),
       ],
@@ -284,6 +288,74 @@ class _SubjectTasksSection extends ConsumerWidget {
                             ref.invalidate(subjectTasksProvider(subjectId));
                             ref.invalidate(tasksProvider);
                           },
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+/// Beleške jednog predmeta, prikazane u detaljima predmeta.
+class _SubjectNotesSection extends ConsumerWidget {
+  const _SubjectNotesSection({required this.subjectId});
+
+  final String subjectId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final textTheme = Theme.of(context).textTheme;
+    final notes = ref.watch(subjectNotesProvider(subjectId));
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.sticky_note_2_outlined,
+                    color: AppColors.primary),
+                const SizedBox(width: 12),
+                Expanded(child: Text('Beleške', style: textTheme.titleMedium)),
+                TextButton.icon(
+                  onPressed: () =>
+                      context.push(AppRoutes.noteNewForSubject(subjectId)),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text('Dodaj'),
+                ),
+              ],
+            ),
+            notes.when(
+              loading: () => const Padding(
+                padding: EdgeInsets.all(16),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+              error: (e, _) => Text(errorMessage(e)),
+              data: (list) {
+                if (list.isEmpty) {
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      'Nema beleški za ovaj predmet.',
+                      style: textTheme.bodyMedium,
+                    ),
+                  );
+                }
+                return Column(
+                  children: [
+                    for (final StudyNote note in list)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: NoteTile(
+                          note: note,
+                          onTap: () =>
+                              context.push(AppRoutes.noteEdit(note.id)),
                         ),
                       ),
                   ],

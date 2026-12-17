@@ -19,6 +19,8 @@ import '../../services/auth_service.dart';
 import '../../shared/widgets/main_shell.dart';
 import 'app_routes.dart';
 import '../../features/tasks/presentation/task_form_screen.dart';
+import '../../features/notes/presentation/note_form_screen.dart';
+import '../../features/notes/presentation/notes_screen.dart';
 
 /// Javlja routeru da ponovo proveri redirect kad se korisnik prijavi/odjavi.
 class _AuthRefreshNotifier extends ChangeNotifier {
@@ -65,6 +67,25 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.forgotPassword,
         builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+            GoRoute(
+        path: AppRoutes.notes,
+        builder: (context, state) => const NotesScreen(),
+        routes: [
+          // "new" mora biti pre ":id", da se ne bi shvatilo kao ID.
+          GoRoute(
+            path: 'new',
+            builder: (context, state) => NoteFormScreen(
+              initialSubjectId: state.uri.queryParameters['subjectId'],
+            ),
+          ),
+          GoRoute(
+            path: ':id',
+            builder: (context, state) => NoteFormScreen(
+              noteId: state.pathParameters['id'],
+            ),
+          ),
+        ],
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>

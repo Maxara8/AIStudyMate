@@ -17,7 +17,16 @@ class SubjectsScreen extends ConsumerWidget {
     final subjects = ref.watch(subjectsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Predmeti')),
+            appBar: AppBar(
+        title: const Text('Predmeti'),
+        actions: [
+          IconButton(
+            tooltip: 'Sve beleške',
+            icon: const Icon(Icons.sticky_note_2_outlined),
+            onPressed: () => context.push(AppRoutes.notes),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push(AppRoutes.subjectNew),
         icon: const Icon(Icons.add),

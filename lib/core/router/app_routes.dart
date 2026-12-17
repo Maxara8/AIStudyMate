@@ -25,4 +25,10 @@ class AppRoutes {
   static const String taskNew = '/planner/new';
   static String taskNewForSubject(String subjectId) => '/planner/new?subjectId=$subjectId';
   static String taskEdit(String id) => '/planner/$id/edit';
+
+    // Beleške (van donje navigacije)
+  static const String notes = '/notes';
+  static const String noteNew = '/notes/new';
+  static String noteNewForSubject(String subjectId) => '/notes/new?subjectId=$subjectId';
+  static String noteEdit(String id) => '/notes/$id';
 }
