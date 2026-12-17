@@ -31,4 +31,7 @@ class AppRoutes {
   static const String noteNew = '/notes/new';
   static String noteNewForSubject(String subjectId) => '/notes/new?subjectId=$subjectId';
   static String noteEdit(String id) => '/notes/$id';
+
+    // Profil (van donje navigacije)
+  static const String profile = '/profile';
 }

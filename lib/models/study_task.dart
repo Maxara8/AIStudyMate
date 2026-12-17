@@ -13,6 +13,7 @@ class StudyTask {
     this.subjectName,
     this.description,
     this.deadline,
+    this.completedAt,
   });
 
   final String id;
@@ -26,6 +27,7 @@ class StudyTask {
   final DateTime? deadline;
   final TaskPriority priority;
   final bool isCompleted;
+  final DateTime? completedAt;
   final DateTime createdAt;
 
   bool get isOverdue =>
@@ -46,6 +48,9 @@ class StudyTask {
           : DateTime.parse(json['deadline'] as String).toLocal(),
       priority: TaskPriority.fromValue(json['priority'] as String?),
       isCompleted: json['is_completed'] as bool? ?? false,
+      completedAt: json['completed_at'] == null
+          ? null
+          : DateTime.parse(json['completed_at'] as String).toLocal(),
       createdAt: DateTime.parse(json['created_at'] as String),
     );
   }

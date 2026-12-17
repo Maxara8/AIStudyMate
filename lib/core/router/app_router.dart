@@ -21,6 +21,7 @@ import 'app_routes.dart';
 import '../../features/tasks/presentation/task_form_screen.dart';
 import '../../features/notes/presentation/note_form_screen.dart';
 import '../../features/notes/presentation/notes_screen.dart';
+import '../../features/authentication/presentation/profile_screen.dart';
 
 /// Javlja routeru da ponovo proveri redirect kad se korisnik prijavi/odjavi.
 class _AuthRefreshNotifier extends ChangeNotifier {
@@ -78,6 +79,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => NoteFormScreen(
               initialSubjectId: state.uri.queryParameters['subjectId'],
             ),
+          ),
+          GoRoute(
+            path: AppRoutes.profile,
+            builder: (context, state) => const ProfileScreen(),
           ),
           GoRoute(
             path: ':id',
