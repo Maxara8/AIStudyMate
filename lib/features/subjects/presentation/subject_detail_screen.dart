@@ -6,10 +6,13 @@ import 'package:intl/intl.dart';
 import '../../../core/errors/error_mapper.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../models/study_task.dart';
 import '../../../models/subject.dart';
 import '../../../shared/components/confirm_dialog.dart';
 import '../../../shared/components/empty_state.dart';
 import '../../../shared/components/error_view.dart';
+import '../../tasks/data/tasks_providers.dart';
+import '../../tasks/presentation/widgets/task_tile.dart';
 import '../data/subjects_providers.dart';
 
 class SubjectDetailScreen extends ConsumerWidget {
@@ -35,6 +38,7 @@ class SubjectDetailScreen extends ConsumerWidget {
     try {
       await ref.read(subjectsRepositoryProvider).delete(subject.id);
       ref.invalidate(subjectsProvider);
+      ref.invalidate(tasksProvider);
       if (context.mounted) context.pop();
     } catch (e) {
       if (context.mounted) {
@@ -48,6 +52,7 @@ class SubjectDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final subjectAsync = ref.watch(subjectProvider(subjectId));
     final subject = subjectAsync.value;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Detalji predmeta'),
@@ -97,7 +102,8 @@ class _SubjectDetailBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final color = subject.colorValue;
-    final created = DateFormat('d. M. yyyy.').format(subject.createdAt.toLocal());
+    final created =
+        DateFormat('d. M. yyyy.').format(subject.createdAt.toLocal());
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -159,7 +165,7 @@ class _SubjectDetailBody extends StatelessWidget {
         const SizedBox(height: 24),
         Text('Povezani sadržaj', style: textTheme.titleMedium),
         const SizedBox(height: 12),
-        const _SectionTile(icon: Icons.checklist, title: 'Zadaci'),
+        _SubjectTasksSection(subjectId: subject.id),
         const SizedBox(height: 12),
         const _SectionTile(icon: Icons.sticky_note_2_outlined, title: 'Beleške'),
         const SizedBox(height: 12),
@@ -195,7 +201,7 @@ class _InfoRow extends StatelessWidget {
   }
 }
 
-/// Privremena kartica; popunjava se kad završimo zadatke, beleške i kvizove.
+/// Privremena kartica; popunjava se kad završimo beleške i kvizove.
 class _SectionTile extends StatelessWidget {
   const _SectionTile({required this.icon, required this.title});
 
@@ -211,6 +217,81 @@ class _SectionTile extends StatelessWidget {
         leading: Icon(icon, color: AppColors.primary),
         title: Text(title, style: textTheme.titleMedium),
         subtitle: const Text('Uskoro'),
+      ),
+    );
+  }
+}
+
+/// Zadaci jednog predmeta, prikazani u detaljima predmeta.
+class _SubjectTasksSection extends ConsumerWidget {
+  const _SubjectTasksSection({required this.subjectId});
+
+  final String subjectId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final textTheme = Theme.of(context).textTheme;
+    final tasks = ref.watch(subjectTasksProvider(subjectId));
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.checklist, color: AppColors.primary),
+                const SizedBox(width: 12),
+                Expanded(child: Text('Zadaci', style: textTheme.titleMedium)),
+                TextButton.icon(
+                  onPressed: () =>
+                      context.push(AppRoutes.taskNewForSubject(subjectId)),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text('Dodaj'),
+                ),
+              ],
+            ),
+            tasks.when(
+              loading: () => const Padding(
+                padding: EdgeInsets.all(16),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+              error: (e, _) => Text(errorMessage(e)),
+              data: (list) {
+                if (list.isEmpty) {
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      'Nema zadataka za ovaj predmet.',
+                      style: textTheme.bodyMedium,
+                    ),
+                  );
+                }
+                return Column(
+                  children: [
+                    for (final StudyTask task in list)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: TaskTile(
+                          task: task,
+                          onTap: () =>
+                              context.push(AppRoutes.taskEdit(task.id)),
+                          onToggle: (done) async {
+                            await ref
+                                .read(tasksRepositoryProvider)
+                                .setCompleted(task.id, done);
+                            ref.invalidate(subjectTasksProvider(subjectId));
+                            ref.invalidate(tasksProvider);
+                          },
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

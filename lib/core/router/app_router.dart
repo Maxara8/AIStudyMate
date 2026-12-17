@@ -18,6 +18,7 @@ import '../../features/tasks/presentation/planner_screen.dart';
 import '../../services/auth_service.dart';
 import '../../shared/widgets/main_shell.dart';
 import 'app_routes.dart';
+import '../../features/tasks/presentation/task_form_screen.dart';
 
 /// Javlja routeru da ponovo proveri redirect kad se korisnik prijavi/odjavi.
 class _AuthRefreshNotifier extends ChangeNotifier {
@@ -111,11 +112,25 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               builder: (context, state) => const AiChatScreen(),
             ),
           ]),
-          // 3: Planner
+                    // 3: Planner
           StatefulShellBranch(routes: [
             GoRoute(
               path: AppRoutes.planner,
               builder: (context, state) => const PlannerScreen(),
+              routes: [
+                GoRoute(
+                  path: 'new',
+                  builder: (context, state) => TaskFormScreen(
+                    initialSubjectId: state.uri.queryParameters['subjectId'],
+                  ),
+                ),
+                GoRoute(
+                  path: ':id/edit',
+                  builder: (context, state) => TaskFormScreen(
+                    taskId: state.pathParameters['id'],
+                  ),
+                ),
+              ],
             ),
           ]),
           // 4: Statistics

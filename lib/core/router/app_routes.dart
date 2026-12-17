@@ -20,4 +20,9 @@ class AppRoutes {
   static const String subjectNew = '/subjects/new';
   static String subjectDetail(String id) => '/subjects/$id';
   static String subjectEdit(String id) => '/subjects/$id/edit';
+
+    // Zadaci (podekrani u Planner tabu)
+  static const String taskNew = '/planner/new';
+  static String taskNewForSubject(String subjectId) => '/planner/new?subjectId=$subjectId';
+  static String taskEdit(String id) => '/planner/$id/edit';
 }
