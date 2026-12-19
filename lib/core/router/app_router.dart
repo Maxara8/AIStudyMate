@@ -7,21 +7,22 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../features/authentication/presentation/forgot_password_screen.dart';
 import '../../features/authentication/presentation/login_screen.dart';
+import '../../features/authentication/presentation/profile_screen.dart';
 import '../../features/authentication/presentation/register_screen.dart';
 import '../../features/chatbot/presentation/ai_chat_screen.dart';
+import '../../features/chatbot/presentation/chat_screen.dart';
 import '../../features/dashboard/presentation/home_screen.dart';
+import '../../features/notes/presentation/note_form_screen.dart';
+import '../../features/notes/presentation/notes_screen.dart';
 import '../../features/statistics/presentation/statistics_screen.dart';
 import '../../features/subjects/presentation/subject_detail_screen.dart';
 import '../../features/subjects/presentation/subject_form_screen.dart';
 import '../../features/subjects/presentation/subjects_screen.dart';
 import '../../features/tasks/presentation/planner_screen.dart';
+import '../../features/tasks/presentation/task_form_screen.dart';
 import '../../services/auth_service.dart';
 import '../../shared/widgets/main_shell.dart';
 import 'app_routes.dart';
-import '../../features/tasks/presentation/task_form_screen.dart';
-import '../../features/notes/presentation/note_form_screen.dart';
-import '../../features/notes/presentation/notes_screen.dart';
-import '../../features/authentication/presentation/profile_screen.dart';
 
 /// Javlja routeru da ponovo proveri redirect kad se korisnik prijavi/odjavi.
 class _AuthRefreshNotifier extends ChangeNotifier {
@@ -57,6 +58,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
+      // ---- Autentifikacija ----
       GoRoute(
         path: AppRoutes.login,
         builder: (context, state) => const LoginScreen(),
@@ -69,7 +71,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.forgotPassword,
         builder: (context, state) => const ForgotPasswordScreen(),
       ),
-            GoRoute(
+
+      // ---- Beleške (van donje navigacije) ----
+      GoRoute(
         path: AppRoutes.notes,
         builder: (context, state) => const NotesScreen(),
         routes: [
@@ -81,10 +85,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ),
           ),
           GoRoute(
-            path: AppRoutes.profile,
-            builder: (context, state) => const ProfileScreen(),
-          ),
-          GoRoute(
             path: ':id',
             builder: (context, state) => NoteFormScreen(
               noteId: state.pathParameters['id'],
@@ -92,6 +92,29 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+
+      // ---- Profil ----
+      GoRoute(
+        path: AppRoutes.profile,
+        builder: (context, state) => const ProfileScreen(),
+      ),
+
+      // ---- AI razgovori (van donje navigacije) ----
+      // "/chat/new" mora biti pre "/chat/:id".
+      GoRoute(
+        path: AppRoutes.chatNew,
+        builder: (context, state) => ChatScreen(
+          subjectId: state.uri.queryParameters['subjectId'],
+        ),
+      ),
+      GoRoute(
+        path: '/chat/:id',
+        builder: (context, state) => ChatScreen(
+          conversationId: state.pathParameters['id'],
+        ),
+      ),
+
+      // ---- Glavna navigacija (5 tabova) ----
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             MainShell(navigationShell: navigationShell),
@@ -103,13 +126,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               builder: (context, state) => const HomeScreen(),
             ),
           ]),
+
           // 1: Subjects (sa podekranima)
           StatefulShellBranch(routes: [
             GoRoute(
               path: AppRoutes.subjects,
               builder: (context, state) => const SubjectsScreen(),
               routes: [
-                // "new" mora biti pre ":id", da se ne bi shvatilo kao ID.
                 GoRoute(
                   path: 'new',
                   builder: (context, state) => const SubjectFormScreen(),
@@ -131,6 +154,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ],
             ),
           ]),
+
           // 2: AI Chat
           StatefulShellBranch(routes: [
             GoRoute(
@@ -138,7 +162,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               builder: (context, state) => const AiChatScreen(),
             ),
           ]),
-                    // 3: Planner
+
+          // 3: Planner (sa podekranima za zadatke)
           StatefulShellBranch(routes: [
             GoRoute(
               path: AppRoutes.planner,
@@ -159,6 +184,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ],
             ),
           ]),
+
           // 4: Statistics
           StatefulShellBranch(routes: [
             GoRoute(

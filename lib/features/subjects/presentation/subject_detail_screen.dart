@@ -160,9 +160,7 @@ class _SubjectDetailBody extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         ElevatedButton.icon(
-          onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('AI asistent stiže u Fazi 5.')),
-          ),
+          onPressed: () => context.push(AppRoutes.chatNewForSubject(subject.id)),
           icon: const Icon(Icons.auto_awesome),
           label: const Text('Pitaj AI o ovom predmetu'),
         ),
